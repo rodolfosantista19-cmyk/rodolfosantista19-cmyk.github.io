@@ -3,272 +3,146 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LIMPROS GAMES - Administração</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>LIMPROS GAMES - Jogos Retrô</title>
 <style>
-body {
-  margin: 0;
-  background: #101020;
-  color: #fff;
-  font-family: Arial, sans-serif;
-  padding: 25px;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#101020;
+  color:#fff;
+  font-family:Arial,sans-serif;
 }
-.container {
-  max-width: 650px;
-  margin: 40px auto;
-  background: #20203a;
-  padding: 25px;
-  border: 3px solid #ffcc33;
-  border-radius: 12px;
+header{
+  background:#191936;
+  text-align:center;
+  padding:30px 15px;
+  border-bottom:4px solid #f5c542;
 }
-h1 { color: #ffcc33; text-align: center; }
-input, textarea, select, button {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 12px;
-  margin: 8px 0;
-  border-radius: 6px;
-  border: 0;
-  font-size: 16px;
+h1{
+  color:#f5c542;
+  font-size:34px;
+  margin:0;
+  text-shadow:3px 3px #a33;
 }
-button {
-  background: #ffcc33;
-  color: #171717;
-  font-weight: bold;
-  cursor: pointer;
+header p{color:#ccc}
+main{max-width:1000px;margin:auto;padding:20px}
+h2{color:#f5c542}
+#jogos{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
 }
-.item {
-  background: #30304d;
-  padding: 12px;
-  margin-top: 10px;
-  border-radius: 6px;
+.card{
+  background:#202044;
+  border:2px solid #484878;
+  border-radius:10px;
+  overflow:hidden;
+  padding:12px;
 }
-#painel, #login { display: none; }
-#mensagem { color: #ffcc33; text-align: center; }
+.card img{
+  width:100%;
+  height:150px;
+  object-fit:cover;
+  border-radius:6px;
+}
+.card h3{color:#f5c542}
+.card a{
+  display:inline-block;
+  background:#e9b92e;
+  color:#171717;
+  padding:10px 14px;
+  border-radius:5px;
+  text-decoration:none;
+  font-weight:bold;
+}
+footer{
+  text-align:center;
+  padding:25px;
+  color:#aaa;
+}
 </style>
 </head>
 <body>
-
-<div class="container">
+<header>
   <h1>🎮 LIMPROS GAMES</h1>
-  <h2>Administração</h2>
+  <p>O mundo dos jogos retrô!</p>
+  <p>Hacks de futebol • Super Nintendo • Clássicos</p>
+</header>
 
-  <div id="login">
-    <input id="email" type="email" placeholder="Seu e-mail">
-    <input id="senha" type="password" placeholder="Sua senha">
-    <button id="entrar">ENTRAR</button>
-  </div>
+<main>
+  <h2>🕹️ Jogos disponíveis</h2>
+  <div id="jogos">Carregando jogos...</div>
+</main>
 
-  <div id="painel">
-    <h2>Painel do administrador</h2>
-    <h3>Cadastrar jogo ou hack</h3>
+<footer>
+  LIMPROS GAMES © 2026 - Viva a nostalgia!
+</footer>
 
-    <input id="titulo" placeholder="Nome do jogo">
-    <input id="plataforma" placeholder="Plataforma (ex: Super Nintendo)">
-    <textarea id="descricao" placeholder="Descrição do jogo"></textarea>
-    <input id="capa" placeholder="Link da imagem da capa">
-    <input id="download" placeholder="Link para download">
-
-    <select id="status">
-      <option value="draft">Rascunho</option>
-      <option value="published">Publicado</option>
-    </select>
-
-    <button id="cadastrar">CADASTRAR JOGO</button>
-
-    <h3>Jogos cadastrados</h3>
-    <div id="lista"></div>
-
-    <button id="sair">SAIR DA ADMINISTRAÇÃO</button>
-  </div>
-
-  <p id="mensagem">Verificando...</p>
-</div>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "https://qvdccnymxpqanyclgdrw.supabase.co";
-const SUPABASE_KEY = "sb_publishable_gi6qfvR26ytmd29ERQiJlA_LJjA7ApO";
-
 const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+  "https://qvdccnymxpqanyclgdrw.supabase.co",
+  "sb_publishable_gi6qfvR26ytmd29ERQiJlA_LJjA7ApO"
 );
 
-const login = document.getElementById("login");
-const painel = document.getElementById("painel");
-const mensagem = document.getElementById("mensagem");
+async function carregarJogos(){
+  const area = document.getElementById("jogos");
 
-function mostrarMensagem(texto) {
-  mensagem.textContent = texto;
-}
-
-async function verificarAdministrador() {
-  login.style.display = "none";
-  painel.style.display = "none";
-  mostrarMensagem("Verificando administrador...");
-
-  try {
-    const { data: { user }, error: userError } =
-      await db.auth.getUser();
-
-    if (userError) throw userError;
-
-    if (!user) {
-      login.style.display = "block";
-      mostrarMensagem("Faça seu login.");
-      return;
-    }
-
-    const { data, error } = await db
-      .from("admin_users")
-      .select("user_id")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    if (error) throw error;
-
-    if (!data) {
-      await db.auth.signOut();
-      login.style.display = "block";
-      mostrarMensagem("Acesso não autorizado.");
-      return;
-    }
-
-    painel.style.display = "block";
-    mostrarMensagem("Administrador conectado!");
-    carregarJogos();
-
-  } catch (erro) {
-    login.style.display = "block";
-    mostrarMensagem("Erro: " + erro.message);
-  }
-}
-
-document.getElementById("entrar").onclick = async () => {
-  const email = document.getElementById("email").value;
-  const senha = document.getElementById("senha").value;
-
-  if (!email || !senha) {
-    mostrarMensagem("Digite seu e-mail e sua senha.");
-    return;
-  }
-
-  mostrarMensagem("Entrando...");
-
-  try {
-    const { error } = await db.auth.signInWithPassword({
-      email,
-      password: senha
-    });
-
-    if (error) throw error;
-
-    await verificarAdministrador();
-
-  } catch (erro) {
-    mostrarMensagem("Erro no login: " + erro.message);
-  }
-};
-
-async function carregarJogos() {
-  const lista = document.getElementById("lista");
-  lista.textContent = "Carregando jogos...";
-
-  const { data, error } = await db
+  const {data,error} = await db
     .from("games")
     .select("*")
-    .order("created_at", { ascending: false });
+    .eq("status","published")
+    .order("created_at",{ascending:false});
 
-  if (error) {
-    lista.textContent = "Erro ao carregar: " + error.message;
+  if(error){
+    area.textContent = "Não foi possível carregar os jogos.";
     return;
   }
 
-  lista.innerHTML = "";
-
-  if (!data.length) {
-    lista.textContent = "Nenhum jogo cadastrado ainda.";
+  if(!data || data.length === 0){
+    area.textContent = "Em breve teremos jogos por aqui!";
     return;
   }
+
+  area.innerHTML = "";
 
   data.forEach(jogo => {
-    const item = document.createElement("div");
-    item.className = "item";
+    const card = document.createElement("article");
+    card.className = "card";
 
-    const nome = document.createElement("strong");
-    nome.textContent = jogo.title;
+    if(jogo.cover_url){
+      const img = document.createElement("img");
+      img.src = jogo.cover_url;
+      img.alt = jogo.title || "Capa do jogo";
+      card.appendChild(img);
+    }
 
-    const detalhes = document.createElement("p");
-    detalhes.textContent =
-      jogo.platform + " | " +
-      (jogo.status === "published" ? "Publicado" : "Rascunho");
+    const titulo = document.createElement("h3");
+    titulo.textContent = jogo.title;
+    card.appendChild(titulo);
 
-    const excluir = document.createElement("button");
-    excluir.textContent = "EXCLUIR";
-    excluir.onclick = () => excluirJogo(jogo.id);
+    const plataforma = document.createElement("p");
+    plataforma.textContent = jogo.platform || "";
+    card.appendChild(plataforma);
 
-    item.append(nome, detalhes, excluir);
-    lista.appendChild(item);
+    const descricao = document.createElement("p");
+    descricao.textContent = jogo.description || "";
+    card.appendChild(descricao);
+
+    if(jogo.download_url){
+      const link = document.createElement("a");
+      link.href = jogo.download_url;
+      link.textContent = "BAIXAR JOGO";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      card.appendChild(link);
+    }
+
+    area.appendChild(card);
   });
 }
 
-document.getElementById("cadastrar").onclick = async () => {
-  const jogo = {
-    title: document.getElementById("titulo").value.trim(),
-    platform: document.getElementById("plataforma").value.trim(),
-    description: document.getElementById("descricao").value,
-    cover_url: document.getElementById("capa").value.trim(),
-    download_url: document.getElementById("download").value.trim(),
-    status: document.getElementById("status").value
-  };
-
-  if (!jogo.title || !jogo.platform) {
-    mostrarMensagem("Preencha o nome e a plataforma.");
-    return;
-  }
-
-  const { error } = await db.from("games").insert(jogo);
-
-  if (error) {
-    mostrarMensagem("Erro ao cadastrar: " + error.message);
-    return;
-  }
-
-  mostrarMensagem("Jogo cadastrado!");
-  document.getElementById("titulo").value = "";
-  document.getElementById("plataforma").value = "";
-  document.getElementById("descricao").value = "";
-  document.getElementById("capa").value = "";
-  document.getElementById("download").value = "";
-
-  carregarJogos();
-};
-
-async function excluirJogo(id) {
-  if (!confirm("Deseja realmente excluir este jogo?")) return;
-
-  const { error } = await db
-    .from("games")
-    .delete()
-    .eq("id", id);
-
-  if (error) {
-    mostrarMensagem("Erro ao excluir: " + error.message);
-    return;
-  }
-
-  mostrarMensagem("Jogo excluído.");
-  carregarJogos();
-}
-
-document.getElementById("sair").onclick = async () => {
-  await db.auth.signOut();
-  painel.style.display = "none";
-  login.style.display = "block";
-  mostrarMensagem("Você saiu da administração.");
-};
-
-verificarAdministrador();
+carregarJogos();
 </script>
 </body>
 </html>
