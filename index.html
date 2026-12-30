@@ -118,6 +118,9 @@ async function carregarJogos(){
       img.src = jogo.cover_url;
       img.alt = jogo.title || "Capa do jogo";
       card.appendChild(img);
+      const genero = document.createElement("p");
+genero.textContent = "Gênero: " + (jogo.genre || "Não informado");
+card.appendChild(genero);
     }
 
     const titulo = document.createElement("h3");
