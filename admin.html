@@ -41,7 +41,19 @@ button{padding:12px 18px;margin:5px;border:0;border-radius:6px;background:#f5c54
 
 <label>Plataforma</label>
 <input id="plataforma" required>
-
+<label>Gênero do jogo</label>
+<select id="genero" required>
+  <option value="">Escolha o gênero</option>
+  <option value="Futebol">⚽ Futebol</option>
+  <option value="Luta">🥊 Luta</option>
+  <option value="Aventura">🗺️ Aventura</option>
+  <option value="Ação">💥 Ação</option>
+  <option value="Plataforma">🍄 Plataforma</option>
+  <option value="Corrida">🏎️ Corrida</option>
+  <option value="Esportes">🏆 Esportes</option>
+  <option value="RPG">🧙 RPG</option>
+  <option value="Outros">🎮 Outros gêneros</option>
+</select>
 <label>Descrição</label>
 <textarea id="descricao" rows="4"></textarea>
 
@@ -178,6 +190,7 @@ function editarJogo(jogo){
 
   $("nome").value = jogo.title || "";
   $("plataforma").value = jogo.platform || "";
+  $("genero").value = jogo.genre || "";
   $("descricao").value = jogo.description || "";
   $("imagem").value = jogo.cover_url || "";
   $("download").value = jogo.download_url || "";
@@ -207,6 +220,7 @@ $("formJogo").addEventListener("submit",async e=>{
   const jogo = {
     title:$("nome").value.trim(),
     platform:$("plataforma").value.trim(),
+    genre:$("genero").value,
     description:$("descricao").value.trim(),
     cover_url:$("imagem").value.trim() || null,
     download_url:$("download").value.trim() || null,
