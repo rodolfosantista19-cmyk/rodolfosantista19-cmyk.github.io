@@ -1,0 +1,86 @@
+admin.html 
+  <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIMPROS GAMES - Administração</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body {
+  background: #101020;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 30px 15px;
+}
+.container {
+  max-width: 420px;
+  margin: 50px auto;
+  background: #20203a;
+  padding: 25px;
+  border: 2px solid #f5c542;
+  border-radius: 12px;
+}
+h1 { color: #f5c542; }
+input, button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 13px;
+  margin: 9px 0;
+  border-radius: 6px;
+}
+input { border: 1px solid #777; }
+button {
+  background: #f5c542;
+  border: 0;
+  font-weight: bold;
+  cursor: pointer;
+}
+#status { color: #f5c542; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🎮 LIMPROS GAMES</h1>
+<h2>Painel administrativo</h2>
+<p>Acesso exclusivo do administrador</p>
+
+<input id="email" type="email" placeholder="Seu e-mail">
+<input id="password" type="password" placeholder="Sua senha">
+
+<button onclick="login()">ENTRAR</button>
+<p id="status"></p>
+</div>
+
+<script>
+const SUPABASE_URL = "https://qvdccnymxpqanyclgdrw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_gi6qfvR26ytmd29ERQiJlA_LJjA7ApO";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function login() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const status = document.getElementById("status");
+
+  status.textContent = "Verificando acesso...";
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    status.textContent = "Erro: " + error.message;
+    return;
+  }
+
+  status.textContent = "Login realizado! Verificando permissões...";
+}
+</script>
+</body>
+</html>
