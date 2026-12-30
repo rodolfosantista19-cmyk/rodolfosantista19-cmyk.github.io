@@ -1,57 +1,146 @@
-admin.html 
-  <!DOCTYPE html>
+
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LIMPROS GAMES - Administração</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
+* { box-sizing: border-box; }
+
 body {
-  background: #101020;
+  background: #10131c;
   color: #fff;
   font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 30px 15px;
+  padding: 20px;
+  margin: 0;
 }
+
 .container {
-  max-width: 420px;
-  margin: 50px auto;
-  background: #20203a;
-  padding: 25px;
-  border: 2px solid #f5c542;
+  max-width: 850px;
+  margin: 30px auto;
+}
+
+h1 {
+  color: #00e5ff;
+  text-align: center;
+}
+
+h2 { color: #ffd54a; }
+
+.card {
+  background: #202738;
+  padding: 22px;
   border-radius: 12px;
+  margin: 20px 0;
 }
-h1 { color: #f5c542; }
-input, button {
-  box-sizing: border-box;
+
+input, textarea, select {
+  display: block;
   width: 100%;
-  padding: 13px;
-  margin: 9px 0;
+  padding: 12px;
+  margin: 10px 0;
   border-radius: 6px;
+  border: 1px solid #555;
+  background: #111827;
+  color: white;
 }
-input { border: 1px solid #777; }
+
 button {
-  background: #f5c542;
+  background: #00bcd4;
+  color: #071018;
   border: 0;
-  font-weight: bold;
+  padding: 12px 18px;
+  border-radius: 6px;
   cursor: pointer;
+  font-weight: bold;
+  margin: 5px;
 }
-#status { color: #f5c542; }
+
+button:hover { background: #00e5ff; }
+
+.excluir { background: #e53935; color: white; }
+
+#painel { display: none; }
+
+.jogo {
+  border-bottom: 1px solid #485064;
+  padding: 12px 0;
+}
+
+#status {
+  text-align: center;
+  color: #ffd54a;
+  margin: 15px 0;
+  overflow-wrap: anywhere;
+}
 </style>
 </head>
+
 <body>
 <div class="container">
+
 <h1>🎮 LIMPROS GAMES</h1>
-<h2>Painel administrativo</h2>
-<p>Acesso exclusivo do administrador</p>
+<p style="text-align:center">Painel administrativo</p>
 
-<input id="email" type="email" placeholder="Seu e-mail">
-<input id="password" type="password" placeholder="Sua senha">
+<p id="status">Iniciando conexão...</p>
 
-<button onclick="login()">ENTRAR</button>
-<p id="status"></p>
+<section id="login" class="card">
+  <h2>Acesso do administrador</h2>
+
+  <form id="formLogin">
+    <input id="email" type="email"
+      placeholder="Seu e-mail" required>
+
+    <input id="password" type="password"
+      placeholder="Sua senha" required>
+
+    <button type="submit">ENTRAR</button>
+  </form>
+</section>
+
+<section id="painel">
+
+  <div class="card">
+    <h2>🎮 Cadastrar novo jogo</h2>
+
+    <form id="formJogo">
+
+      <input id="title" placeholder="Nome do jogo" required>
+
+      <input id="platform" placeholder="Plataforma (ex: SNES)" required>
+
+      <textarea id="description"
+        placeholder="Descrição do jogo"></textarea>
+
+      <input id="cover_url"
+        placeholder="Link da imagem da capa">
+
+      <input id="download_url"
+        placeholder="Link para download">
+
+      <select id="game_status">
+        <option value="draft">Rascunho</option>
+        <option value="published">Publicado</option>
+      </select>
+
+      <button type="submit">CADASTRAR JOGO</button>
+
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>📚 Jogos cadastrados</h2>
+    <div id="listaJogos">Carregando jogos...</div>
+  </div>
+
+  <button id="sair">SAIR DO PAINEL</button>
+
+</section>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 const SUPABASE_URL = "https://qvdccnymxpqanyclgdrw.supabase.co";
@@ -62,25 +151,175 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-async function login() {
+const login = document.getElementById("login");
+const painel = document.getElementById("painel");
+const status = document.getElementById("status");
+
+function mostrarMensagem(mensagem) {
+  status.textContent = mensagem;
+}
+
+async function verificarAdministrador() {
+  login.style.display = "none";
+  painel.style.display = "none";
+  mostrarMensagem("Verificando administrador...");
+
+  try {
+    const { data: { user }, error: userError } =
+      await db.auth.getUser();
+
+    if (userError) throw userError;
+
+    if (!user) {
+      login.style.display = "block";
+      mostrarMensagem("Faça seu login.");
+      return;
+    }
+
+    const { data, error } = await db
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      await db.auth.signOut();
+      login.style.display = "block";
+      mostrarMensagem("Acesso não autorizado.");
+      return;
+    }
+
+    painel.style.display = "block";
+    mostrarMensagem("Administrador conectado!");
+    await carregarJogos();
+
+  } catch (erro) {
+    login.style.display = "block";
+    mostrarMensagem("Erro: " + erro.message);
+  }
+}
+
+async function carregarJogos() {
+  const lista = document.getElementById("listaJogos");
+  lista.textContent = "Carregando jogos...";
+
+  const { data, error } = await db
+    .from("games")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    lista.textContent = "Erro ao carregar: " + error.message;
+    return;
+  }
+
+  lista.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    lista.textContent = "Nenhum jogo cadastrado ainda.";
+    return;
+  }
+
+  data.forEach(jogo => {
+    const item = document.createElement("div");
+    item.className = "jogo";
+
+    const nome = document.createElement("strong");
+    nome.textContent = jogo.title;
+
+    const detalhes = document.createElement("p");
+    detalhes.textContent =
+      jogo.platform + " - " +
+      (jogo.status === "published" ? "Publicado" : "Rascunho");
+
+    const excluir = document.createElement("button");
+    excluir.className = "excluir";
+    excluir.textContent = "EXCLUIR";
+
+    excluir.addEventListener("click", async () => {
+      if (!confirm("Deseja excluir este jogo?")) return;
+
+      const { error } = await db
+        .from("games")
+        .delete()
+        .eq("id", jogo.id);
+
+      if (error) {
+        alert("Erro ao excluir: " + error.message);
+        return;
+      }
+
+      carregarJogos();
+    });
+
+    item.appendChild(nome);
+    item.appendChild(detalhes);
+    item.appendChild(excluir);
+    lista.appendChild(item);
+  });
+}
+
+document.getElementById("formLogin")
+.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+
+  mostrarMensagem("Entrando...");
+
   const email = document.getElementById("email").value;
   const password = document.getElementById("password").value;
-  const status = document.getElementById("status");
 
-  status.textContent = "Verificando acesso...";
-
-  const { data, error } = await db.auth.signInWithPassword({
+  const { error } = await db.auth.signInWithPassword({
     email,
     password
   });
 
   if (error) {
-    status.textContent = "Erro: " + error.message;
+    mostrarMensagem("Erro no login: " + error.message);
     return;
   }
 
-  status.textContent = "Login realizado! Verificando permissões...";
-}
+  await verificarAdministrador();
+});
+
+document.getElementById("formJogo")
+.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+
+  mostrarMensagem("Cadastrando jogo...");
+
+  const jogo = {
+    title: document.getElementById("title").value,
+    platform: document.getElementById("platform").value,
+    description: document.getElementById("description").value,
+    cover_url: document.getElementById("cover_url").value,
+    download_url: document.getElementById("download_url").value,
+    status: document.getElementById("game_status").value
+  };
+
+  const { error } = await db.from("games").insert([jogo]);
+
+  if (error) {
+    mostrarMensagem("Erro ao cadastrar: " + error.message);
+    return;
+  }
+
+  document.getElementById("formJogo").reset();
+  mostrarMensagem("Jogo cadastrado com sucesso!");
+  await carregarJogos();
+});
+
+document.getElementById("sair")
+.addEventListener("click", async () => {
+  await db.auth.signOut();
+  painel.style.display = "none";
+  login.style.display = "block";
+  mostrarMensagem("Você saiu do painel.");
+});
+
+verificarAdministrador();
 </script>
+
 </body>
-</html>  
+</html>
