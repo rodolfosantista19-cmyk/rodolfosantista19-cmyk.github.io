@@ -3,323 +3,256 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LIMPROS GAMES - Administração</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administração - LIMPROS GAMES</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  background: #10131c;
-  color: #fff;
-  font-family: Arial, sans-serif;
-  padding: 20px;
-  margin: 0;
-}
-
-.container {
-  max-width: 850px;
-  margin: 30px auto;
-}
-
-h1 {
-  color: #00e5ff;
-  text-align: center;
-}
-
-h2 { color: #ffd54a; }
-
-.card {
-  background: #202738;
-  padding: 22px;
-  border-radius: 12px;
-  margin: 20px 0;
-}
-
-input, textarea, select {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  margin: 10px 0;
-  border-radius: 6px;
-  border: 1px solid #555;
-  background: #111827;
-  color: white;
-}
-
-button {
-  background: #00bcd4;
-  color: #071018;
-  border: 0;
-  padding: 12px 18px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: bold;
-  margin: 5px;
-}
-
-button:hover { background: #00e5ff; }
-
-.excluir { background: #e53935; color: white; }
-
-#painel { display: none; }
-
-.jogo {
-  border-bottom: 1px solid #485064;
-  padding: 12px 0;
-}
-
-#status {
-  text-align: center;
-  color: #ffd54a;
-  margin: 15px 0;
-  overflow-wrap: anywhere;
-}
+body{margin:0;padding:20px;background:#101020;color:white;font-family:Arial,sans-serif}
+main{max-width:750px;margin:auto}
+h1,h2{color:#f5c542}
+input,textarea,select{box-sizing:border-box;width:100%;padding:12px;margin:7px 0 15px;border-radius:6px;border:1px solid #555;background:#202044;color:white}
+button{padding:12px 18px;margin:5px;border:0;border-radius:6px;background:#f5c542;color:#171717;font-weight:bold;cursor:pointer}
+.jogo{background:#202044;border:1px solid #555;padding:15px;margin:12px 0;border-radius:8px}
+#painel{display:none}
+#status{margin:15px 0;color:#f5c542}
 </style>
 </head>
-
 <body>
-<div class="container">
-
+<main>
 <h1>🎮 LIMPROS GAMES</h1>
-<p style="text-align:center">Painel administrativo</p>
+<h2>Painel administrativo</h2>
+<p id="status">Verificando administrador...</p>
 
-<p id="status">Iniciando conexão...</p>
-
-<section id="login" class="card">
-  <h2>Acesso do administrador</h2>
-
-  <form id="formLogin">
-    <input id="email" type="email"
-      placeholder="Seu e-mail" required>
-
-    <input id="password" type="password"
-      placeholder="Sua senha" required>
-
-    <button type="submit">ENTRAR</button>
-  </form>
+<section id="login" style="display:none">
+<h2>Entrar</h2>
+<form id="formLogin">
+<label>E-mail</label>
+<input id="email" type="email" required>
+<label>Senha</label>
+<input id="senha" type="password" required>
+<button type="submit">ENTRAR</button>
+</form>
 </section>
 
 <section id="painel">
+<h2 id="tituloForm">Cadastrar novo jogo</h2>
+<form id="formJogo">
+<label>Nome do jogo</label>
+<input id="nome" required>
 
-  <div class="card">
-    <h2>🎮 Cadastrar novo jogo</h2>
+<label>Plataforma</label>
+<input id="plataforma" required>
 
-    <form id="formJogo">
+<label>Descrição</label>
+<textarea id="descricao" rows="4"></textarea>
 
-      <input id="title" placeholder="Nome do jogo" required>
+<label>Link da imagem</label>
+<input id="imagem" type="url">
 
-      <input id="platform" placeholder="Plataforma (ex: SNES)" required>
+<label>Link para download</label>
+<input id="download" type="url">
 
-      <textarea id="description"
-        placeholder="Descrição do jogo"></textarea>
+<label>Status</label>
+<select id="situacao">
+<option value="draft">Rascunho</option>
+<option value="published">Publicado</option>
+</select>
 
-      <input id="cover_url"
-        placeholder="Link da imagem da capa">
+<button type="submit" id="botaoSalvar">CADASTRAR JOGO</button>
+<button type="button" id="cancelar" style="display:none">CANCELAR EDIÇÃO</button>
+</form>
 
-      <input id="download_url"
-        placeholder="Link para download">
-
-      <select id="game_status">
-        <option value="draft">Rascunho</option>
-        <option value="published">Publicado</option>
-      </select>
-
-      <button type="submit">CADASTRAR JOGO</button>
-
-    </form>
-  </div>
-
-  <div class="card">
-    <h2>📚 Jogos cadastrados</h2>
-    <div id="listaJogos">Carregando jogos...</div>
-  </div>
-
-  <button id="sair">SAIR DO PAINEL</button>
-
+<h2>Lista de jogos</h2>
+<div id="listaJogos">Carregando...</div>
+<button id="sair">SAIR DO PAINEL</button>
 </section>
-</div>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-const SUPABASE_URL = "https://qvdccnymxpqanyclgdrw.supabase.co";
-const SUPABASE_KEY = "sb_publishable_gi6qfvR26ytmd29ERQiJlA_LJjA7ApO";
-
 const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+"https://qvdccnymxpqanyclgdrw.supabase.co",
+"sb_publishable_gi6qfvR26ytmd29ERQiJlA_LJjA7ApO"
 );
 
-const login = document.getElementById("login");
-const painel = document.getElementById("painel");
-const status = document.getElementById("status");
+const $ = id => document.getElementById(id);
+let jogoEditando = null;
 
-function mostrarMensagem(mensagem) {
-  status.textContent = mensagem;
+function mensagem(texto){
+  $("status").textContent = texto;
 }
 
-async function verificarAdministrador() {
-  login.style.display = "none";
-  painel.style.display = "none";
-  mostrarMensagem("Verificando administrador...");
+async function verificarAdministrador(){
+  const {data:{user}} = await db.auth.getUser();
 
-  try {
-    const { data: { user }, error: userError } =
-      await db.auth.getUser();
-
-    if (userError) throw userError;
-
-    if (!user) {
-      login.style.display = "block";
-      mostrarMensagem("Faça seu login.");
-      return;
-    }
-
-    const { data, error } = await db
-      .from("admin_users")
-      .select("user_id")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    if (error) throw error;
-
-    if (!data) {
-      await db.auth.signOut();
-      login.style.display = "block";
-      mostrarMensagem("Acesso não autorizado.");
-      return;
-    }
-
-    painel.style.display = "block";
-    mostrarMensagem("Administrador conectado!");
-    await carregarJogos();
-
-  } catch (erro) {
-    login.style.display = "block";
-    mostrarMensagem("Erro: " + erro.message);
+  if(!user){
+    $("login").style.display = "block";
+    $("painel").style.display = "none";
+    mensagem("Entre com sua conta de administrador.");
+    return;
   }
+
+  const {data,error} = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(error || !data){
+    mensagem("Esta conta não tem permissão de administrador.");
+    return;
+  }
+
+  $("login").style.display = "none";
+  $("painel").style.display = "block";
+  mensagem("Administrador conectado!");
+  carregarJogos();
 }
 
-async function carregarJogos() {
-  const lista = document.getElementById("listaJogos");
-  lista.textContent = "Carregando jogos...";
+$("formLogin").addEventListener("submit",async e=>{
+  e.preventDefault();
+  mensagem("Entrando...");
 
-  const { data, error } = await db
+  const {error} = await db.auth.signInWithPassword({
+    email:$("email").value,
+    password:$("senha").value
+  });
+
+  if(error){
+    mensagem("Erro ao entrar: "+error.message);
+    return;
+  }
+
+  verificarAdministrador();
+});
+
+async function carregarJogos(){
+  const area = $("listaJogos");
+  area.textContent = "Carregando jogos...";
+
+  const {data,error} = await db
     .from("games")
     .select("*")
-    .order("created_at", { ascending: false });
+    .order("created_at",{ascending:false});
 
-  if (error) {
-    lista.textContent = "Erro ao carregar: " + error.message;
+  if(error){
+    area.textContent = "Erro ao carregar jogos: "+error.message;
     return;
   }
 
-  lista.innerHTML = "";
+  area.innerHTML = "";
 
-  if (!data || data.length === 0) {
-    lista.textContent = "Nenhum jogo cadastrado ainda.";
+  if(!data.length){
+    area.textContent = "Nenhum jogo cadastrado.";
     return;
   }
 
-  data.forEach(jogo => {
-    const item = document.createElement("div");
-    item.className = "jogo";
+  data.forEach(jogo=>{
+    const card = document.createElement("div");
+    card.className = "jogo";
 
-    const nome = document.createElement("strong");
-    nome.textContent = jogo.title;
+    const titulo = document.createElement("h3");
+    titulo.textContent = jogo.title;
+    card.appendChild(titulo);
 
-    const detalhes = document.createElement("p");
-    detalhes.textContent =
-      jogo.platform + " - " +
+    const info = document.createElement("p");
+    info.textContent = jogo.platform+" | "+
       (jogo.status === "published" ? "Publicado" : "Rascunho");
+    card.appendChild(info);
+
+    const editar = document.createElement("button");
+    editar.textContent = "EDITAR";
+    editar.onclick = ()=>editarJogo(jogo);
+    card.appendChild(editar);
 
     const excluir = document.createElement("button");
-    excluir.className = "excluir";
     excluir.textContent = "EXCLUIR";
+    excluir.onclick = ()=>excluirJogo(jogo.id,jogo.title);
+    card.appendChild(excluir);
 
-    excluir.addEventListener("click", async () => {
-      if (!confirm("Deseja excluir este jogo?")) return;
-
-      const { error } = await db
-        .from("games")
-        .delete()
-        .eq("id", jogo.id);
-
-      if (error) {
-        alert("Erro ao excluir: " + error.message);
-        return;
-      }
-
-      carregarJogos();
-    });
-
-    item.appendChild(nome);
-    item.appendChild(detalhes);
-    item.appendChild(excluir);
-    lista.appendChild(item);
+    area.appendChild(card);
   });
 }
 
-document.getElementById("formLogin")
-.addEventListener("submit", async (evento) => {
-  evento.preventDefault();
+function editarJogo(jogo){
+  jogoEditando = jogo.id;
 
-  mostrarMensagem("Entrando...");
+  $("nome").value = jogo.title || "";
+  $("plataforma").value = jogo.platform || "";
+  $("descricao").value = jogo.description || "";
+  $("imagem").value = jogo.cover_url || "";
+  $("download").value = jogo.download_url || "";
+  $("situacao").value = jogo.status || "draft";
 
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
+  $("tituloForm").textContent = "Editar jogo";
+  $("botaoSalvar").textContent = "SALVAR ALTERAÇÕES";
+  $("cancelar").style.display = "inline-block";
 
-  const { error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
+  window.scrollTo(0,0);
+  mensagem("Editando: "+jogo.title);
+}
 
-  if (error) {
-    mostrarMensagem("Erro no login: " + error.message);
-    return;
-  }
+function limparFormulario(){
+  jogoEditando = null;
+  $("formJogo").reset();
+  $("tituloForm").textContent = "Cadastrar novo jogo";
+  $("botaoSalvar").textContent = "CADASTRAR JOGO";
+  $("cancelar").style.display = "none";
+}
 
-  await verificarAdministrador();
-});
+$("cancelar").onclick = limparFormulario;
 
-document.getElementById("formJogo")
-.addEventListener("submit", async (evento) => {
-  evento.preventDefault();
-
-  mostrarMensagem("Cadastrando jogo...");
+$("formJogo").addEventListener("submit",async e=>{
+  e.preventDefault();
 
   const jogo = {
-    title: document.getElementById("title").value,
-    platform: document.getElementById("platform").value,
-    description: document.getElementById("description").value,
-    cover_url: document.getElementById("cover_url").value,
-    download_url: document.getElementById("download_url").value,
-    status: document.getElementById("game_status").value
+    title:$("nome").value.trim(),
+    platform:$("plataforma").value.trim(),
+    description:$("descricao").value.trim(),
+    cover_url:$("imagem").value.trim() || null,
+    download_url:$("download").value.trim() || null,
+    status:$("situacao").value,
+    updated_at:new Date().toISOString()
   };
 
-  const { error } = await db.from("games").insert([jogo]);
+  let resultado;
 
-  if (error) {
-    mostrarMensagem("Erro ao cadastrar: " + error.message);
+  if(jogoEditando){
+    resultado = await db.from("games")
+      .update(jogo).eq("id",jogoEditando);
+  }else{
+    resultado = await db.from("games").insert(jogo);
+  }
+
+  if(resultado.error){
+    mensagem("Erro ao salvar: "+resultado.error.message);
     return;
   }
 
-  document.getElementById("formJogo").reset();
-  mostrarMensagem("Jogo cadastrado com sucesso!");
-  await carregarJogos();
+  mensagem(jogoEditando ? "Jogo atualizado!" : "Jogo cadastrado!");
+  limparFormulario();
+  carregarJogos();
 });
 
-document.getElementById("sair")
-.addEventListener("click", async () => {
+async function excluirJogo(id,nome){
+  if(!confirm("Deseja realmente excluir "+nome+"?")) return;
+
+  const {error} = await db.from("games").delete().eq("id",id);
+
+  if(error){
+    mensagem("Erro ao excluir: "+error.message);
+    return;
+  }
+
+  mensagem("Jogo excluído!");
+  carregarJogos();
+}
+
+$("sair").onclick = async()=>{
   await db.auth.signOut();
-  painel.style.display = "none";
-  login.style.display = "block";
-  mostrarMensagem("Você saiu do painel.");
-});
+  location.reload();
+};
 
 verificarAdministrador();
 </script>
-
 </body>
 </html>
