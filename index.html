@@ -3,48 +3,272 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="LIMPROS GAMES — portal de hacks, traduções e jogos modificados retrô.">
-<title>LIMPROS GAMES | Retro Hacks & Mods</title>
+<title>LIMPROS GAMES - Administração</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#090b16;--panel:#12172a;--panel2:#19213a;--cyan:#43f5e5;--pink:#ff4da6;--yellow:#ffe66d;--muted:#a8b1ca;--white:#f7f8ff}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#20204b 0,transparent 35%),radial-gradient(ellipse at 90% 15%,#172b45 0,transparent 30%),var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
-a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}
-header{position:sticky;top:0;z-index:5;background:#090b16eF;border-bottom:1px solid #ffffff18;backdrop-filter:blur(12px)}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 0}.logo{font-weight:1000;letter-spacing:1px;font-size:1.25rem}.logo span{color:var(--cyan);text-shadow:0 0 15px #43f5e577}.logo small{display:block;color:var(--muted);font-size:.58rem;letter-spacing:4px;margin-top:-4px}
-nav{display:flex;gap:22px;color:#c7cce0;font-size:.9rem}nav a:hover{color:var(--cyan)}.menu{display:none;background:none;border:1px solid #ffffff30;color:white;padding:8px 11px;border-radius:8px}
-.hero{padding:78px 0 58px;display:grid;grid-template-columns:1.15fr .85fr;gap:35px;align-items:center}.eyebrow{color:var(--cyan);font-size:.75rem;font-weight:bold;letter-spacing:3px}.hero h1{font-size:clamp(2.6rem,6vw,5rem);line-height:.98;margin:15px 0 20px;font-weight:1000;letter-spacing:-3px}.hero h1 em{font-style:normal;color:var(--pink);text-shadow:0 0 24px #ff4da655}.hero p{color:var(--muted);max-width:570px;font-size:1.05rem}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.btn{display:inline-block;border:0;border-radius:8px;padding:12px 18px;font-weight:800;cursor:pointer}.primary{background:var(--cyan);color:#071018;box-shadow:0 0 22px #43f5e544}.secondary{border:1px solid #ffffff35;color:white;background:#ffffff08}.hero-art{min-height:300px;border:1px solid #43f5e555;border-radius:18px;background:linear-gradient(145deg,#1c2850,#101426 65%);position:relative;overflow:hidden;display:grid;place-items:center;box-shadow:0 18px 60px #0008}.hero-art:before{content:"";position:absolute;inset:0;background:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:24px 24px;transform:perspective(220px) rotateX(18deg) scale(1.4);transform-origin:bottom}.pixel{position:relative;text-align:center;font-weight:1000;font-size:clamp(2.6rem,6vw,4.6rem);line-height:1;color:var(--yellow);text-shadow:4px 4px 0 #d84b9c,8px 8px 0 #43f5e5,0 0 35px #ffe66d88;transform:rotate(-5deg)}.pixel small{display:block;color:white;font-size:.75rem;letter-spacing:5px;margin-top:18px;text-shadow:none}
-section{padding:42px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:20px}.section-head h2{font-size:1.8rem;margin:5px 0}.section-head p{color:var(--muted);margin:0}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.filter{border:1px solid #ffffff25;background:#ffffff08;color:#dce2f7;border-radius:30px;padding:8px 14px;cursor:pointer}.filter.active,.filter:hover{background:var(--cyan);color:#071018;border-color:var(--cyan)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.game{background:linear-gradient(150deg,#18213b,#101426);border:1px solid #ffffff16;border-radius:13px;overflow:hidden;transition:.2s}.game:hover{transform:translateY(-4px);border-color:#43f5e588}.cover{height:145px;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(135deg,#273a64,#11162b)}.cover:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 5px,#00000013 5px 6px)}.cover b{font-size:2.2rem;letter-spacing:2px;text-shadow:3px 3px #000;z-index:1}.cover.snes{background:linear-gradient(135deg,#523b78,#20264c)}.cover.ps{background:linear-gradient(135deg,#1e5472,#171c3d)}.cover.md{background:linear-gradient(135deg,#7b3e42,#292044)}.cover.n64{background:linear-gradient(135deg,#426b4c,#202d3d)}.tag{position:absolute;z-index:2;top:10px;left:10px;background:var(--pink);color:#180817;font-size:.65rem;font-weight:900;padding:4px 8px;border-radius:4px}.game-body{padding:15px}.game h3{margin:0 0 5px;font-size:1.05rem}.meta{color:var(--cyan);font-size:.75rem;font-weight:bold}.game p{color:var(--muted);font-size:.88rem;min-height:42px}.game-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.status{color:var(--yellow);font-size:.72rem}.details{background:transparent;border:1px solid #43f5e577;color:var(--cyan);padding:7px 11px;border-radius:6px;cursor:pointer;font-weight:bold}
-.notice{background:linear-gradient(100deg,#182b3c,#251b3a);border:1px solid #43f5e544;border-radius:14px;padding:25px;display:flex;justify-content:space-between;align-items:center;gap:20px}.notice h2{margin:0 0 5px}.notice p{color:var(--muted);margin:0}.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.info{background:var(--panel);border:1px solid #ffffff15;border-radius:12px;padding:22px}.info h3{margin-top:0;color:var(--cyan)}.info p{color:var(--muted);margin-bottom:0}
-footer{margin-top:45px;border-top:1px solid #ffffff18;padding:28px 0;color:var(--muted);font-size:.85rem}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;place-items:center;padding:20px}.modal.show{display:grid}.modal-box{max-width:520px;width:100%;background:#151c32;border:1px solid #43f5e577;border-radius:14px;padding:24px;position:relative}.close{position:absolute;right:15px;top:12px;background:none;border:0;color:white;font-size:1.5rem;cursor:pointer}.modal-box p{color:var(--muted)}.modal-box .btn{margin-top:8px}
-@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:55px}.hero-art{min-height:210px}nav{display:none;position:absolute;top:62px;left:4%;right:4%;background:#12172a;padding:18px;border:1px solid #ffffff22;border-radius:10px;flex-direction:column}.nav.open nav{display:flex}.menu{display:block}.grid{grid-template-columns:1fr 1fr}.about-grid{grid-template-columns:1fr}.notice{align-items:flex-start;flex-direction:column}}
-@media(max-width:480px){.grid{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.hero h1{letter-spacing:-2px}}
+body {
+  margin: 0;
+  background: #101020;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  padding: 25px;
+}
+.container {
+  max-width: 650px;
+  margin: 40px auto;
+  background: #20203a;
+  padding: 25px;
+  border: 3px solid #ffcc33;
+  border-radius: 12px;
+}
+h1 { color: #ffcc33; text-align: center; }
+input, textarea, select, button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 6px;
+  border: 0;
+  font-size: 16px;
+}
+button {
+  background: #ffcc33;
+  color: #171717;
+  font-weight: bold;
+  cursor: pointer;
+}
+.item {
+  background: #30304d;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 6px;
+}
+#painel, #login { display: none; }
+#mensagem { color: #ffcc33; text-align: center; }
 </style>
 </head>
 <body>
-<header><div class="wrap nav" id="nav"><a class="logo" href="#">LIMPROS GAMES<small>RETRO HACKS & MODS</small></a><nav><a href="#lancamentos">Lançamentos</a><a href="#projetos">Projetos</a><a href="#sobre">Sobre</a></nav><button class="menu" onclick="document.getElementById('nav').classList.toggle('open')">☰</button></div></header>
-<main>
-<div class="wrap hero"><div><div class="eyebrow">◆ A HISTÓRIA DOS GAMES CONTINUA</div><h1>CLÁSSICOS<br><em>REIMAGINADOS.</em></h1><p>Seu ponto de encontro com hacks, traduções e jogos modificados. A paixão pelos games clássicos, com novidades feitas pela comunidade retrô.</p><div class="actions"><a class="btn primary" href="#lancamentos">VER LANÇAMENTOS ↓</a><a class="btn secondary" href="#sobre">CONHEÇA O PROJETO</a></div></div><div class="hero-art"><div class="pixel">16-BIT<small>POWER ON · PLAY ON</small></div></div></div>
-<section id="lancamentos"><div class="wrap"><div class="section-head"><div><div class="eyebrow">CATÁLOGO RETRÔ</div><h2>Últimos lançamentos</h2><p>Explore projetos, hacks e modificações.</p></div></div>
-<div class="filters"><button class="filter active" data-filter="todos">Todos</button><button class="filter" data-filter="snes">Super Nintendo</button><button class="filter" data-filter="mega">Mega Drive</button><button class="filter" data-filter="ps1">PlayStation</button><button class="filter" data-filter="outros">Outros</button></div>
-<div class="grid" id="games">
-<article class="game" data-platform="snes"><div class="cover snes"><span class="tag">ESPAÇO DISPONÍVEL</span><b>???</b></div><div class="game-body"><div class="meta">SUPER NINTENDO</div><h3>Próximo lançamento</h3><p>Em breve, um novo projeto retrô será apresentado aqui.</p><div class="game-foot"><span class="status">✦ Aguardando lançamento</span></div></div></article>
-<article class="game" data-platform="mega"><div class="cover md"><span class="tag">ESPAÇO DISPONÍVEL</span><b>???</b></div><div class="game-body"><div class="meta">MEGA DRIVE</div><h3>Espaço reservado</h3><p>Este espaço está reservado para um futuro hack ou jogo modificado.</p><div class="game-foot"><span class="status">✦ Aguardando lançamento</span></div></div></article>
-<article class="game" data-platform="ps1"><div class="cover ps"><span class="tag">ESPAÇO DISPONÍVEL</span><b>???</b></div><div class="game-body"><div class="meta">PLAYSTATION</div><h3>Espaço reservado</h3><p>Este espaço está reservado para um futuro projeto retrô.</p><div class="game-foot"><span class="status">✦ Aguardando lançamento</span></div></div></article>
-<article class="game" data-platform="outros"><div class="cover n64"><span class="tag">ESPAÇO DISPONÍVEL</span><b>???</b></div><div class="game-body"><div class="meta">NINTENDO 64</div><h3>Espaço reservado</h3><p>Novidades e modificações poderão aparecer aqui.</p><div class="game-foot"><span class="status">✦ Aguardando lançamento</span></div></div></article>
-<article class="game" data-platform="outros"><div class="cover"><span class="tag">ESPAÇO DISPONÍVEL</span><b>???</b></div><div class="game-body"><div class="meta">OUTRAS PLATAFORMAS</div><h3>Espaço reservado</h3><p>Um lugar para novos consoles e projetos.</p><div class="game-foot"><span class="status">✦ Aguardando lançamento</span></div></div></article>
-<article class="game" data-platform="snes"><div class="cover snes"><span class="tag">ESPAÇO DISPONÍVEL</span><b>???</b></div><div class="game-body"><div class="meta">SUPER NINTENDO</div><h3>Espaço reservado</h3><p>Seu próximo lançamento poderá ocupar este espaço.</p><div class="game-foot"><span class="status">✦ Aguardando lançamento</span></div></div></article>
-</div></div></section>
-<section id="projetos"><div class="wrap"><div class="notice"><div><div class="eyebrow">FEITO POR QUEM AMA RETRÔ</div><h2>O próximo clássico pode nascer aqui.</h2><p>Um espaço aberto para divulgar seus próximos hacks, melhorias e jogos modificados.</p></div><a class="btn primary" href="#sobre">SAIBA MAIS</a></div></div></section>
-<section id="sobre"><div class="wrap"><div class="section-head"><div><div class="eyebrow">SOBRE A LIMPROS</div><h2>Mais que nostalgia.</h2></div></div><div class="about-grid"><div class="info"><h3>🎮 Nossa missão</h3><p>Reunir e divulgar projetos de jogos clássicos modificados, celebrando a criatividade da comunidade e mantendo viva a paixão pelos videogames retrô.</p></div><div class="info"><h3>📦 Downloads com informação</h3><p>Cada lançamento terá sua descrição, plataforma, versão, instruções e arquivo disponibilizado quando houver autorização para distribuição.</p></div></div></div></section>
-</main>
-<footer><div class="wrap foot"><div><strong class="logo">LIMPROS GAMES</strong><div>O passado dos games, novas possibilidades.</div></div><div>© 2026 LIMPROS GAMES · Projeto independente</div></div></footer>
-<div class="modal" id="modal"><div class="modal-box"><button class="close" aria-label="Fechar" onclick="closeModal()">×</button><div class="eyebrow">FICHA DO PROJETO</div><h2 id="modalTitle"></h2><p id="modalDesc"></p><button class="btn secondary" onclick="closeModal()">FECHAR</button></div></div>
+
+<div class="container">
+  <h1>🎮 LIMPROS GAMES</h1>
+  <h2>Administração</h2>
+
+  <div id="login">
+    <input id="email" type="email" placeholder="Seu e-mail">
+    <input id="senha" type="password" placeholder="Sua senha">
+    <button id="entrar">ENTRAR</button>
+  </div>
+
+  <div id="painel">
+    <h2>Painel do administrador</h2>
+    <h3>Cadastrar jogo ou hack</h3>
+
+    <input id="titulo" placeholder="Nome do jogo">
+    <input id="plataforma" placeholder="Plataforma (ex: Super Nintendo)">
+    <textarea id="descricao" placeholder="Descrição do jogo"></textarea>
+    <input id="capa" placeholder="Link da imagem da capa">
+    <input id="download" placeholder="Link para download">
+
+    <select id="status">
+      <option value="draft">Rascunho</option>
+      <option value="published">Publicado</option>
+    </select>
+
+    <button id="cadastrar">CADASTRAR JOGO</button>
+
+    <h3>Jogos cadastrados</h3>
+    <div id="lista"></div>
+
+    <button id="sair">SAIR DA ADMINISTRAÇÃO</button>
+  </div>
+
+  <p id="mensagem">Verificando...</p>
+</div>
+
 <script>
-const filters=[...document.querySelectorAll('.filter')], cards=[...document.querySelectorAll('.game')];
-filters.forEach(btn=>btn.addEventListener('click',()=>{filters.forEach(x=>x.classList.remove('active'));btn.classList.add('active');const f=btn.dataset.filter;cards.forEach(c=>c.style.display=(f==='todos'||c.dataset.platform===f)?'':'none')}));
-document.querySelectorAll('.details').forEach(btn=>btn.addEventListener('click',()=>{document.getElementById('modalTitle').textContent=btn.dataset.title;document.getElementById('modalDesc').textContent=btn.dataset.desc;document.getElementById('modal').classList.add('show')}));
-function closeModal(){document.getElementById('modal').classList.remove('show')}
-document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+const SUPABASE_URL = "https://qvdccnymxpqanyclgdrw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_gi6qfvR26ytmd29ERQiJlA_LJjA7ApO";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const login = document.getElementById("login");
+const painel = document.getElementById("painel");
+const mensagem = document.getElementById("mensagem");
+
+function mostrarMensagem(texto) {
+  mensagem.textContent = texto;
+}
+
+async function verificarAdministrador() {
+  login.style.display = "none";
+  painel.style.display = "none";
+  mostrarMensagem("Verificando administrador...");
+
+  try {
+    const { data: { user }, error: userError } =
+      await db.auth.getUser();
+
+    if (userError) throw userError;
+
+    if (!user) {
+      login.style.display = "block";
+      mostrarMensagem("Faça seu login.");
+      return;
+    }
+
+    const { data, error } = await db
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      await db.auth.signOut();
+      login.style.display = "block";
+      mostrarMensagem("Acesso não autorizado.");
+      return;
+    }
+
+    painel.style.display = "block";
+    mostrarMensagem("Administrador conectado!");
+    carregarJogos();
+
+  } catch (erro) {
+    login.style.display = "block";
+    mostrarMensagem("Erro: " + erro.message);
+  }
+}
+
+document.getElementById("entrar").onclick = async () => {
+  const email = document.getElementById("email").value;
+  const senha = document.getElementById("senha").value;
+
+  if (!email || !senha) {
+    mostrarMensagem("Digite seu e-mail e sua senha.");
+    return;
+  }
+
+  mostrarMensagem("Entrando...");
+
+  try {
+    const { error } = await db.auth.signInWithPassword({
+      email,
+      password: senha
+    });
+
+    if (error) throw error;
+
+    await verificarAdministrador();
+
+  } catch (erro) {
+    mostrarMensagem("Erro no login: " + erro.message);
+  }
+};
+
+async function carregarJogos() {
+  const lista = document.getElementById("lista");
+  lista.textContent = "Carregando jogos...";
+
+  const { data, error } = await db
+    .from("games")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    lista.textContent = "Erro ao carregar: " + error.message;
+    return;
+  }
+
+  lista.innerHTML = "";
+
+  if (!data.length) {
+    lista.textContent = "Nenhum jogo cadastrado ainda.";
+    return;
+  }
+
+  data.forEach(jogo => {
+    const item = document.createElement("div");
+    item.className = "item";
+
+    const nome = document.createElement("strong");
+    nome.textContent = jogo.title;
+
+    const detalhes = document.createElement("p");
+    detalhes.textContent =
+      jogo.platform + " | " +
+      (jogo.status === "published" ? "Publicado" : "Rascunho");
+
+    const excluir = document.createElement("button");
+    excluir.textContent = "EXCLUIR";
+    excluir.onclick = () => excluirJogo(jogo.id);
+
+    item.append(nome, detalhes, excluir);
+    lista.appendChild(item);
+  });
+}
+
+document.getElementById("cadastrar").onclick = async () => {
+  const jogo = {
+    title: document.getElementById("titulo").value.trim(),
+    platform: document.getElementById("plataforma").value.trim(),
+    description: document.getElementById("descricao").value,
+    cover_url: document.getElementById("capa").value.trim(),
+    download_url: document.getElementById("download").value.trim(),
+    status: document.getElementById("status").value
+  };
+
+  if (!jogo.title || !jogo.platform) {
+    mostrarMensagem("Preencha o nome e a plataforma.");
+    return;
+  }
+
+  const { error } = await db.from("games").insert(jogo);
+
+  if (error) {
+    mostrarMensagem("Erro ao cadastrar: " + error.message);
+    return;
+  }
+
+  mostrarMensagem("Jogo cadastrado!");
+  document.getElementById("titulo").value = "";
+  document.getElementById("plataforma").value = "";
+  document.getElementById("descricao").value = "";
+  document.getElementById("capa").value = "";
+  document.getElementById("download").value = "";
+
+  carregarJogos();
+};
+
+async function excluirJogo(id) {
+  if (!confirm("Deseja realmente excluir este jogo?")) return;
+
+  const { error } = await db
+    .from("games")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    mostrarMensagem("Erro ao excluir: " + error.message);
+    return;
+  }
+
+  mostrarMensagem("Jogo excluído.");
+  carregarJogos();
+}
+
+document.getElementById("sair").onclick = async () => {
+  await db.auth.signOut();
+  painel.style.display = "none";
+  login.style.display = "block";
+  mostrarMensagem("Você saiu da administração.");
+};
+
+verificarAdministrador();
 </script>
-</body></html>
+</body>
+</html>
