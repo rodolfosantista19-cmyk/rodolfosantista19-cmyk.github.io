@@ -220,9 +220,7 @@ async function carregarJogos() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    area.textContent = "Erro ao carregar jogos. Tente novamente.";
-    console.error(error);
-    return;
+    area.textContent = "Erro ao carregar jogos: " + error.message;
   }
 
   todosJogos = data || [];
