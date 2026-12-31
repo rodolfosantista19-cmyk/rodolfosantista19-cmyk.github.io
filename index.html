@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LIMPROS GAMES - Jogos Retrô</title>
+<title>LIMPROS games Jogos Retrô</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -92,7 +92,7 @@ async function carregarJogos(){
   const area = document.getElementById("jogos");
 
   const {data,error} = await db
-    .from("games")
+    .from("jogos")
     .select("*")
     .eq("status","published")
     .order("created_at",{ascending:false});
