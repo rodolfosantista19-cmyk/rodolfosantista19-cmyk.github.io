@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIMPROS GAMES - Jogos Retrô</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b20;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:40px 15px 30px;background:linear-gradient(135deg,#101b4b,#30105c);border-bottom:3px solid #00d9ff}
+header h1{margin:0;font-size:42px;color:#00e5ff;text-shadow:0 0 15px #00aaff}
+header p{color:#d8d8ff;letter-spacing:3px;font-size:13px}
+main{max-width:1200px;margin:auto;padding:25px 15px}
+h2{color:#00e5ff;text-align:center;margin-bottom:25px}
+.filtros{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:30px}
+.filtros button{background:#171d43;color:white;border:1px solid #5940a8;padding:11px 17px;border-radius:7px;cursor:pointer;font-weight:bold}
+.filtros button:hover,.filtros button.ativo{background:#00bde8;color:#080b20;border-color:#00e5ff}
+#jogos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
+.card{background:#111735;border:1px solid #343e79;border-radius:12px;overflow:hidden;transition:.2s}
+.card:hover{transform:translateY(-5px);border-color:#00e5ff;box-shadow:0 0 18px #005d9b}
+.card img{width:100%;height:auto;object-fit:contain;background:#080b20;display:block}
+.card-conteudo{padding:16px}
+.card h3{color:#00e5ff;margin:0 0 12px;font-size:20px}
+.info{color:#bfc8ed;font-size:13px;margin:7px 0}
+.descricao{color:#eee;font-size:14px;line-height:1.5;margin-top:12px}
+.download{display:block;text-align:center;text-decoration:none;background:linear-gradient(90deg,#00bde8,#6539d9);color:white;padding:12px;margin-top:17px;border-radius:7px;font-weight:bold}
+.download:hover{filter:brightness(1.2)}
+.mensagem{text-align:center;color:#cbd3ff;padding:35px 10px;grid-column:1/-1}
+footer{text-align:center;padding:25px 10px;margin-top:40px;background:#10142e;border-top:1px solid #343e79;color:#aab2d8;font-size:13px}
+@media(max-width:500px){header h1{font-size:32px}#jogos{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+<header>
+<h1><img src="logo.jpg" alt="Limpros Games" style="height:64px;vertical-align:middle;border-radius:12px;margin-right:12px">LIMPROS GAMES</h1>
+<p>16 BITS • NOSTALGIA • DIVERSÃO</p>
+</header>
+
+<main>
+<h2>Explore nossos jogos retrô</h2>
+
+<div class="filtros">
+<button type="button" class="ativo" data-genero="Todos">Todos</button>
+<button type="button" data-genero="Futebol">Futebol</button>
+<button type="button" data-genero="Luta">Luta</button>
+<button type="button" data-genero="Aventura">Aventura</button>
+<button type="button" data-genero="Ação">Ação</button>
+<button type="button" data-genero="Plataforma">Plataforma</button>
+<button type="button" data-genero="Corrida">Corrida</button>
+<button type="button" data-genero="Esportes">Esportes</button>
+<button type="button" data-genero="RPG">RPG</button>
+<button type="button" data-genero="Outros">Outros</button>
+</div>
+
+<div id="jogos">
+<div class="mensagem">Carregando jogos...</div>
+</div>
+</main>
+
+<section style="max-width:700px;margin:40px auto 0;padding:25px 15px;text-align:center;background:#111735;border:1px dashed #00e5ff;border-radius:12px">
+<h2>Apoie nosso trabalho (Pix)</h2>
+<p style="color:#eee;line-height:1.5">Gostou dos jogos? Ajude com qualquer valor para os próximos projetos da Limpros Games.</p>
+<a class="download" href="https://nubank.com.br/cobrar/tyx8l/6b393953-effe-4590-9459-3af36345dbdd" target="_blank" rel="noopener noreferrer">AJUDE COM QUALQUER VALOR</a>
+</section>
+
+<footer>
+LIMPROS GAMES © 2027 — A paixão pelos jogos nunca acaba!
+</footer>
+
+<script>
+const SUPABASE_URL = "https://qvdccnymxpqanyclgdrw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_gi6qfvR26ytmd29ERQiJlA_LJjA7ApO";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let todosJogos = [];
+let generoAtual = "Todos";
+const area = document.getElementById("jogos");
+
+function escaparHTML(valor){
+  return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[caractere]);
+}
+
+function generoDoJogo(jogo){
+  return (jogo.genre || "Outros").trim();
+}
+
+async function carregarJogos(){
+  area.innerHTML = '<div class="mensagem">Carregando jogos...</div>';
+
+  const {data,error} = await db
+    .from("jogos")
+    .select("*")
+    .eq("status","published")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    console.error("Erro ao carregar jogos:",error);
+    area.innerHTML = '<div class="mensagem">Erro ao carregar jogos: '+escaparHTML(error.message)+'</div>';
+    return;
+  }
+
+  todosJogos = data || [];
+  mostrarJogos();
+}
+
+function mostrarJogos(){
+  let jogosFiltrados = todosJogos;
+
+  if(generoAtual !== "Todos"){
+    jogosFiltrados = todosJogos.filter(jogo =>
+      generoDoJogo(jogo) === generoAtual
+    );
+  }
+
+  if(jogosFiltrados.length === 0){
+    area.innerHTML = '<div class="mensagem">Nenhum jogo encontrado nesta categoria.</div>';
+    return;
+  }
+
+  area.innerHTML = jogosFiltrados.map(jogo => {
+    const titulo = escaparHTML(jogo.title);
+    const plataforma = escaparHTML(jogo.platform || "Não informada");
+    const descricao = escaparHTML(jogo.description || "Sem descrição.");
+    const genero = escaparHTML(generoDoJogo(jogo));
+
+    const imagem = String(jogo.cover_url || "").trim();
+    const download = String(jogo.download_url || "").trim();
+
+    let imagemValida = false;
+    try {
+      if(imagem.startsWith("data:image/")){
+        imagemValida = /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(imagem);
+      }else{
+        const u = new URL(imagem);
+        imagemValida = u.protocol === "https:" || u.protocol === "http:";
+      }
+    }catch(e){}
+
+    let downloadValido = false;
+    try{
+      const u = new URL(download);
+      downloadValido = u.protocol === "https:" || u.protocol === "http:";
+    }catch(e){}
+
+    return `
+      <article class="card">
+        ${
+          imagemValida
+          ? `<img src="${escaparHTML(imagem)}" alt="${titulo}" loading="lazy">`
+          : `<div class="mensagem">Imagem não disponível</div>`
+        }
+        <div class="card-conteudo">
+          <h3>${titulo}</h3>
+          <p class="info">Gênero: ${genero}</p>
+          <p class="info">Plataforma: ${plataforma}</p>
+          <p class="descricao">${descricao}</p>
+          ${
+            downloadValido
+            ? `<a class="download" href="${escaparHTML(download)}" target="_blank" rel="noopener noreferrer">⬇ BAIXAR JOGO</a>`
+            : ""
+          }
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+document.querySelectorAll(".filtros button").forEach(botao => {
+  botao.addEventListener("click",()=>{
+    document.querySelectorAll(".filtros button").forEach(item=>{
+      item.classList.remove("ativo");
+    });
+    botao.classList.add("ativo");
+    generoAtual = botao.dataset.genero;
+    mostrarJogos();
+  });
+});
+
+carregarJogos();
+</script>
+</body>
+</html>
