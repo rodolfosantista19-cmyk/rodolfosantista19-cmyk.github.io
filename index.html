@@ -1,10 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>LIMPROS GAMES - Jogos Retrô</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 * {
@@ -20,149 +22,154 @@ body {
 
 header {
   text-align: center;
-  padding: 55px 15px;
-  background: linear-gradient(135deg,#101c52,#35106b,#101c52);
-  border-bottom: 4px solid #00d9ff;
+  padding: 40px 15px 30px;
+  background: linear-gradient(135deg, #101b4b, #30105c);
+  border-bottom: 3px solid #00d9ff;
 }
 
 header h1 {
   margin: 0;
-  font-size: clamp(32px,6vw,58px);
+  font-size: 42px;
   color: #00e5ff;
-  text-shadow: 3px 3px #8b2cff, 0 0 20px #00bfff;
-  letter-spacing: 3px;
+  text-shadow: 0 0 15px #00aaff;
 }
 
 header p {
-  color: #dedaff;
-  font-size: 17px;
-}
-
-.destaque {
-  display: inline-block;
-  margin-top: 12px;
-  padding: 10px 20px;
-  background: #7c2cff;
-  border: 2px solid #00e5ff;
-  border-radius: 5px;
-  font-weight: bold;
+  color: #d8d8ff;
+  letter-spacing: 3px;
+  font-size: 13px;
 }
 
 main {
-  max-width: 1150px;
+  max-width: 1200px;
   margin: auto;
-  padding: 30px 20px;
+  padding: 25px 15px;
 }
 
 h2 {
   color: #00e5ff;
-  border-left: 5px solid #9b4dff;
-  padding-left: 12px;
+  text-align: center;
+  margin-bottom: 25px;
 }
 
 .filtros {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
-  margin: 20px 0;
+  margin-bottom: 30px;
 }
 
 .filtros button {
-  padding: 11px 17px;
-  background: #25134c;
+  background: #171d43;
   color: white;
-  border: 1px solid #884cff;
-  border-radius: 6px;
+  border: 1px solid #5940a8;
+  padding: 11px 17px;
+  border-radius: 7px;
   cursor: pointer;
   font-weight: bold;
 }
 
 .filtros button:hover,
 .filtros button.ativo {
-  background: #702cff;
+  background: #00bde8;
+  color: #080b20;
   border-color: #00e5ff;
 }
 
 #jogos {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 22px;
 }
 
 .card {
-  background: linear-gradient(145deg,#171d43,#28134d);
-  border: 2px solid #573c9e;
+  background: #111735;
+  border: 1px solid #343e79;
   border-radius: 12px;
-  padding: 15px;
   overflow: hidden;
-  transition: transform .2s,border-color .2s;
+  transition: 0.2s;
 }
 
 .card:hover {
   transform: translateY(-5px);
   border-color: #00e5ff;
+  box-shadow: 0 0 18px #005d9b;
 }
 
 .card img {
   width: 100%;
-  height: 230px;
-  object-fit: contain;
-  background: #090d24;
-  border-radius: 8px;
+  height: 190px;
+  object-fit: cover;
+  background: #080b20;
   display: block;
-  margin-bottom: 15px;
+}
+
+.card-conteudo {
+  padding: 16px;
 }
 
 .card h3 {
   color: #00e5ff;
-  font-size: 21px;
-  margin: 10px 0;
+  margin: 0 0 12px;
+  font-size: 20px;
 }
 
-.genero {
-  display: inline-block;
-  color: #e2caff;
-  background: #442078;
-  padding: 6px 10px;
-  border-radius: 5px;
+.info {
+  color: #bfc8ed;
   font-size: 13px;
+  margin: 7px 0;
 }
 
-.card p {
-  color: #d2d3ed;
+.descricao {
+  color: #eee;
+  font-size: 14px;
   line-height: 1.5;
+  margin-top: 12px;
 }
 
-.card a {
+.download {
   display: block;
   text-align: center;
-  margin-top: 15px;
-  padding: 13px;
-  background: linear-gradient(90deg,#00bfff,#772cff);
-  color: white;
   text-decoration: none;
+  background: linear-gradient(90deg, #00bde8, #6539d9);
+  color: white;
+  padding: 12px;
+  margin-top: 17px;
+  border-radius: 7px;
   font-weight: bold;
-  border-radius: 6px;
 }
 
-.card a:hover {
+.download:hover {
   filter: brightness(1.2);
 }
 
-#jogos:empty::after {
-  content: "Em breve teremos jogos por aqui!";
-  color: #aaa;
+.mensagem {
+  text-align: center;
+  color: #cbd3ff;
+  padding: 35px 10px;
+  grid-column: 1 / -1;
 }
 
 footer {
-  margin-top: 40px;
-  padding: 30px;
   text-align: center;
-  color: #aaa;
-  background: #11132c;
-  border-top: 2px solid #5830a0;
+  padding: 25px 10px;
+  margin-top: 40px;
+  background: #10142e;
+  border-top: 1px solid #343e79;
+  color: #aab2d8;
+  font-size: 13px;
 }
 
+@media (max-width: 500px) {
+  header h1 {
+    font-size: 32px;
+  }
+
+  #jogos {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
 </head>
 
@@ -170,129 +177,179 @@ footer {
 
 <header>
   <h1>🎮 LIMPROS GAMES</h1>
-  <p>O mundo dos jogos retrô!</p>
-  <div class="destaque">16 BITS • NOSTALGIA • DIVERSÃO</div>
+  <p>16 BITS • NOSTALGIA • DIVERSÃO</p>
 </header>
 
 <main>
 
-  <h2>🕹️ NOSSO CATÁLOGO</h2>
+  <h2>Explore nossos jogos retrô</h2>
 
-  <div class="filtros" id="filtros">
-    <button class="ativo" data-genero="Todos">TODOS</button>
-    <button data-genero="Futebol">⚽ FUTEBOL</button>
-    <button data-genero="Luta">🥊 LUTA</button>
-    <button data-genero="Aventura">🗺️ AVENTURA</button>
-    <button data-genero="Corrida">🏎️ CORRIDA</button>
-    <button data-genero="RPG">🧙 RPG</button>
-    <button data-genero="Outros">🎮 OUTROS</button>
+  <div class="filtros">
+    <button type="button" class="ativo" data-genero="Todos">Todos</button>
+    <button type="button" data-genero="Futebol">Futebol</button>
+    <button type="button" data-genero="Luta">Luta</button>
+    <button type="button" data-genero="Aventura">Aventura</button>
+    <button type="button" data-genero="Ação">Ação</button>
+    <button type="button" data-genero="Plataforma">Plataforma</button>
+    <button type="button" data-genero="Corrida">Corrida</button>
+    <button type="button" data-genero="Esportes">Esportes</button>
+    <button type="button" data-genero="RPG">RPG</button>
+    <button type="button" data-genero="Outros">Outros</button>
   </div>
 
-  <div id="jogos">Carregando jogos...</div>
+  <div id="jogos">
+    <div class="mensagem">Carregando jogos...</div>
+  </div>
 
 </main>
 
 <footer>
-  <h3>LIMPROS GAMES</h3>
-  <p>© 2026 - Viva a nostalgia dos games!</p>
-  <p>Feito para quem ama os clássicos.</p>
+  LIMPROS GAMES © 2027 — A paixão pelos jogos nunca acaba!
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
+const SUPABASE_URL = "https://qvdccnymxpqanyclgdrw.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_gi6qfvR26ytmd29ERQiJlA_LJjA7ApO";
+
 const db = window.supabase.createClient(
-  "https://qvdccnymxpqanyclgdrw.supabase.co",
-  "sb_publishable_gi6qfvR26ytmd29ERQiJlA_LJjA7ApO"
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
 let todosJogos = [];
 let generoAtual = "Todos";
 
+const area = document.getElementById("jogos");
+
+function escaparHTML(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[caractere]);
+}
+
+function generoDoJogo(jogo) {
+  return (jogo.genre || "Outros").trim();
+}
+
+function urlDaImagem(url) {
+  const valor = String(url || "").trim();
+
+  if (/^https?:\/\//i.test(valor) ||
+      /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(valor)) {
+    return valor;
+  }
+
+  return "";
+}
+
+function urlDoDownload(url) {
+  const valor = String(url || "").trim();
+
+  try {
+    const endereco = new URL(valor);
+
+    if (endereco.protocol === "https:" || endereco.protocol === "http:") {
+      return endereco.href;
+    }
+  } catch (erro) {}
+
+  return "";
+}
+
 async function carregarJogos() {
-  const area = document.getElementById("jogos");
-  area.textContent = "Carregando jogos...";
+  area.innerHTML = '<div class="mensagem">Carregando jogos...</div>';
 
   const { data, error } = await db
-    .from("jogos")
+    .from("games")
     .select("*")
     .eq("status", "published")
     .order("created_at", { ascending: false });
 
   if (error) {
-    area.textContent = "Erro ao carregar jogos: " + error.message;
+    console.error("Erro ao carregar jogos:", error);
+
+    area.innerHTML =
+      '<div class="mensagem">Erro ao carregar jogos. Confira a conexão com o banco de dados.</div>';
+
+    return;
   }
 
   todosJogos = data || [];
+
   mostrarJogos();
 }
 
 function mostrarJogos() {
-  const area = document.getElementById("jogos");
-  area.innerHTML = "";
+  let jogosFiltrados = todosJogos;
 
-  const filtrados = generoAtual === "Todos"
-    ? todosJogos
-    : todosJogos.filter(j => j.genre === generoAtual);
+  if (generoAtual !== "Todos") {
+    jogosFiltrados = todosJogos.filter(jogo =>
+      generoDoJogo(jogo) === generoAtual
+    );
+  }
 
-  if (!filtrados.length) {
-    area.textContent = "Nenhum jogo encontrado nesta categoria.";
+  if (jogosFiltrados.length === 0) {
+    area.innerHTML = '<div class="mensagem">Nenhum jogo encontrado nesta categoria.</div>';
     return;
   }
 
-  filtrados.forEach(jogo => {
-    const card = document.createElement("article");
-    card.className = "card";
+  area.innerHTML = jogosFiltrados.map(jogo => {
+    const titulo = escaparHTML(jogo.title);
+    const plataforma = escaparHTML(jogo.platform || "Não informada");
+    const descricao = escaparHTML(jogo.description || "Sem descrição.");
+    const genero = escaparHTML(generoDoJogo(jogo));
 
-    if (jogo.cover_url) {
-      const img = document.createElement("img");
-      img.src = jogo.cover_url;
-      img.alt = jogo.title || "Capa do jogo";
-      img.loading = "lazy";
-      card.appendChild(img);
-    }
+    const imagem = urlDaImagem(jogo.cover_url);
+    const download = urlDoDownload(jogo.download_url);
 
-    const titulo = document.createElement("h3");
-    titulo.textContent = jogo.title || "Jogo sem título";
-    card.appendChild(titulo);
+    return `
+      <article class="card">
 
-    const genero = document.createElement("span");
-    genero.className = "genero";
-    genero.textContent = jogo.genre || "Outros";
-    card.appendChild(genero);
+        ${
+          imagem
+            ? `<img src="${escaparHTML(imagem)}" alt="${titulo}" loading="lazy">`
+            : `<div class="mensagem">Imagem não disponível</div>`
+        }
 
-    const plataforma = document.createElement("p");
-    plataforma.textContent = "Plataforma: " + (jogo.platform || "Não informada");
-    card.appendChild(plataforma);
+        <div class="card-conteudo">
 
-    const descricao = document.createElement("p");
-    descricao.textContent = jogo.description || "";
-    card.appendChild(descricao);
+          <h3>${titulo}</h3>
 
-    if (jogo.download_url) {
-      const link = document.createElement("a");
-      link.href = jogo.download_url;
-      link.textContent = "⬇ BAIXAR JOGO";
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      card.appendChild(link);
-    }
+          <p class="info">Gênero: ${genero}</p>
 
-    area.appendChild(card);
-  });
+          <p class="info">Plataforma: ${plataforma}</p>
+
+          <p class="descricao">${descricao}</p>
+
+          ${
+            download
+              ? `<a class="download" href="${escaparHTML(download)}" target="_blank" rel="noopener noreferrer">⬇ BAIXAR JOGO</a>`
+              : ""
+          }
+
+        </div>
+      </article>
+    `;
+  }).join("");
 }
 
-document.getElementById("filtros").addEventListener("click", e => {
-  const botao = e.target.closest("button");
-  if (!botao) return;
+document.querySelectorAll(".filtros button").forEach(botao => {
+  botao.addEventListener("click", () => {
+    document.querySelectorAll(".filtros button").forEach(item => {
+      item.classList.remove("ativo");
+    });
 
-  generoAtual = botao.dataset.genero;
+    botao.classList.add("ativo");
 
-  document.querySelectorAll(".filtros button").forEach(b => {
-    b.classList.toggle("ativo", b === botao);
+    generoAtual = botao.dataset.genero;
+
+    mostrarJogos();
   });
-
-  mostrarJogos();
 });
 
 carregarJogos();
