@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administração - LIMPROS jogos</title>
+<title>Administração - LIMPROS GAMES</title>
 <style>
 body{margin:0;padding:20px;background:#101020;color:white;font-family:Arial,sans-serif}
 main{max-width:750px;margin:auto}
@@ -14,11 +14,12 @@ button{padding:12px 18px;margin:5px;border:0;border-radius:6px;background:#f5c54
 .jogo{background:#202044;border:1px solid #555;padding:15px;margin:12px 0;border-radius:8px}
 #painel{display:none}
 #status{margin:15px 0;color:#f5c542}
+#preview{max-width:220px;max-height:180px;display:none;margin:10px 0;border-radius:8px}
 </style>
 </head>
 <body>
 <main>
-<h1>🎮 LIMPROS jogos</h1>
+<h1>🎮 LIMPROS GAMES</h1>
 <h2>Painel administrativo</h2>
 <p id="status">Verificando administrador...</p>
 
@@ -35,30 +36,39 @@ button{padding:12px 18px;margin:5px;border:0;border-radius:6px;background:#f5c54
 
 <section id="painel">
 <h2 id="tituloForm">Cadastrar novo jogo</h2>
+
 <form id="formJogo">
 <label>Nome do jogo</label>
 <input id="nome" required>
 
 <label>Plataforma</label>
 <input id="plataforma" required>
+
 <label>Gênero do jogo</label>
 <select id="genero" required>
-  <option value="">Escolha o gênero</option>
-  <option value="Futebol">⚽ Futebol</option>
-  <option value="Luta">🥊 Luta</option>
-  <option value="Aventura">🗺️ Aventura</option>
-  <option value="Ação">💥 Ação</option>
-  <option value="Plataforma">🍄 Plataforma</option>
-  <option value="Corrida">🏎️ Corrida</option>
-  <option value="Esportes">🏆 Esportes</option>
-  <option value="RPG">🧙 RPG</option>
-  <option value="Outros">🎮 Outros gêneros</option>
+<option value="">Escolha o gênero</option>
+<option value="Futebol">⚽ Futebol</option>
+<option value="Luta">🥊 Luta</option>
+<option value="Aventura">🗺️ Aventura</option>
+<option value="Ação">💥 Ação</option>
+<option value="Plataforma">🍄 Plataforma</option>
+<option value="Corrida">🏎️ Corrida</option>
+<option value="Esportes">🏆 Esportes</option>
+<option value="RPG">🧙 RPG</option>
+<option value="Outros">🎮 Outros gêneros</option>
 </select>
+
 <label>Descrição</label>
 <textarea id="descricao" rows="4"></textarea>
 
-<label>Link da imagem</label>
-<input id="imagem" type="url">
+<h3>🖼️ Capa do jogo</h3>
+<label>Escolher imagem do computador</label>
+<input id="arquivoImagem" type="file" accept="image/*">
+
+<img id="preview" alt="Prévia da capa">
+
+<p>Ou, se preferir, coloque um link de imagem:</p>
+<input id="imagem" type="url" placeholder="https://...">
 
 <label>Link para download</label>
 <input id="download" type="url">
@@ -92,6 +102,33 @@ let jogoEditando = null;
 function mensagem(texto){
   $("status").textContent = texto;
 }
+
+$("arquivoImagem").addEventListener("change",()=>{
+  const arquivo = $("arquivoImagem").files[0];
+  const preview = $("preview");
+
+  if(!arquivo){
+    preview.style.display = "none";
+    return;
+  }
+
+  if(!arquivo.type.startsWith("image/")){
+    mensagem("Escolha um arquivo de imagem.");
+    $("arquivoImagem").value = "";
+    return;
+  }
+
+  if(arquivo.size > 5 * 1024 * 1024){
+    mensagem("A imagem deve ter no máximo 5 MB.");
+    $("arquivoImagem").value = "";
+    preview.style.display = "none";
+    return;
+  }
+
+  preview.src = URL.createObjectURL(arquivo);
+  preview.style.display = "block";
+  mensagem("Capa selecionada! Pronta para enviar.");
+});
 
 async function verificarAdministrador(){
   const {data:{user}} = await db.auth.getUser();
@@ -166,6 +203,14 @@ async function carregarJogos(){
     titulo.textContent = jogo.title;
     card.appendChild(titulo);
 
+    if(jogo.cover_url){
+      const capa = document.createElement("img");
+      capa.src = jogo.cover_url;
+      capa.style.maxWidth = "140px";
+      capa.style.display = "block";
+      card.appendChild(capa);
+    }
+
     const info = document.createElement("p");
     info.textContent = jogo.platform+" | "+
       (jogo.status === "published" ? "Publicado" : "Rascunho");
@@ -195,6 +240,9 @@ function editarJogo(jogo){
   $("imagem").value = jogo.cover_url || "";
   $("download").value = jogo.download_url || "";
   $("situacao").value = jogo.status || "draft";
+  $("arquivoImagem").value = "";
+
+  $("preview").style.display = "none";
 
   $("tituloForm").textContent = "Editar jogo";
   $("botaoSalvar").textContent = "SALVAR ALTERAÇÕES";
@@ -207,6 +255,7 @@ function editarJogo(jogo){
 function limparFormulario(){
   jogoEditando = null;
   $("formJogo").reset();
+  $("preview").style.display = "none";
   $("tituloForm").textContent = "Cadastrar novo jogo";
   $("botaoSalvar").textContent = "CADASTRAR JOGO";
   $("cancelar").style.display = "none";
@@ -214,37 +263,86 @@ function limparFormulario(){
 
 $("cancelar").onclick = limparFormulario;
 
+async function enviarCapa(){
+  const arquivo = $("arquivoImagem").files[0];
+
+  if(!arquivo){
+    return $("imagem").value.trim() || null;
+  }
+
+  if(!arquivo.type.startsWith("image/")){
+    throw new Error("O arquivo selecionado não é uma imagem.");
+  }
+
+  if(arquivo.size > 5 * 1024 * 1024){
+    throw new Error("A imagem deve ter no máximo 5 MB.");
+  }
+
+  const extensao = arquivo.name.split(".").pop().toLowerCase()
+    .replace(/[^a-z0-9]/g,"");
+
+  const caminho = Date.now()+"-"+crypto.randomUUID()+"."+extensao;
+
+  mensagem("Enviando capa para o Supabase...");
+
+  const {error} = await db.storage
+    .from("capas")
+    .upload(caminho,arquivo,{
+      cacheControl:"3600",
+      upsert:false,
+      contentType:arquivo.type
+    });
+
+  if(error) throw error;
+
+  const {data} = db.storage
+    .from("capas")
+    .getPublicUrl(caminho);
+
+  return data.publicUrl;
+}
+
 $("formJogo").addEventListener("submit",async e=>{
   e.preventDefault();
 
-  const jogo = {
-    title:$("nome").value.trim(),
-    platform:$("plataforma").value.trim(),
-    genre:$("genero").value,
-    description:$("descricao").value.trim(),
-    cover_url:$("imagem").value.trim() || null,
-    download_url:$("download").value.trim() || null,
-    status:$("situacao").value,
-    updated_at:new Date().toISOString()
-  };
+  $("botaoSalvar").disabled = true;
+  mensagem("Preparando cadastro...");
 
-  let resultado;
+  try{
+    const urlCapa = await enviarCapa();
 
-  if(jogoEditando){
-    resultado = await db.from("jogos")
-      .update(jogo).eq("id",jogoEditando);
-  }else{
-    resultado = await db.from("jogos").insert(jogo);
+    const jogo = {
+      title:$("nome").value.trim(),
+      platform:$("plataforma").value.trim(),
+      genre:$("genero").value,
+      description:$("descricao").value.trim(),
+      cover_url:urlCapa,
+      download_url:$("download").value.trim() || null,
+      status:$("situacao").value,
+      updated_at:new Date().toISOString()
+    };
+
+    let resultado;
+
+    if(jogoEditando){
+      resultado = await db.from("jogos")
+        .update(jogo).eq("id",jogoEditando);
+    }else{
+      resultado = await db.from("jogos").insert(jogo);
+    }
+
+    if(resultado.error) throw resultado.error;
+
+    mensagem(jogoEditando ? "Jogo atualizado!" : "Jogo cadastrado!");
+
+    limparFormulario();
+    await carregarJogos();
+
+  }catch(error){
+    mensagem("Erro: "+error.message);
+  }finally{
+    $("botaoSalvar").disabled = false;
   }
-
-  if(resultado.error){
-    mensagem("Erro ao salvar: "+resultado.error.message);
-    return;
-  }
-
-  mensagem(jogoEditando ? "Jogo atualizado!" : "Jogo cadastrado!");
-  limparFormulario();
-  carregarJogos();
 });
 
 async function excluirJogo(id,nome){
